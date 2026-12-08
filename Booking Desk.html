@@ -1,0 +1,626 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Booking Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout: mahogany masthead with tabs, one white working column; calendar and ledger first. */
+:root{
+  --bg:#fff;--surface:#fbf8f7;--fg:#241412;--muted:#76625f;--line:#e9dedb;
+  --brand:#4a1a14;--on-brand:#fff;--accent:#6b261d;--on-accent:#fff;--soft:#f4ebe9;
+  --s1:#6b261d;--s2:#c08a3e;--ok:#25663f;--warn:#8a5a00;--bad:#a8261b;--info:#2b5680;
+  --display:'Source Serif 4',Georgia,serif;--body:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#170d0c;--surface:#211312;--fg:#f6eeec;--muted:#b6a19d;--line:#3b2523;
+  --brand:#3a130f;--on-brand:#fff;--accent:#d98a7c;--on-accent:#220d0a;--soft:#301c1a;
+  --s1:#d98a7c;--s2:#e0b36b;--ok:#82cb9c;--warn:#e5b95c;--bad:#ff9489;--info:#94c0ea;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#170d0c;--surface:#211312;--fg:#f6eeec;--muted:#b6a19d;--line:#3b2523;
+  --brand:#3a130f;--on-brand:#fff;--accent:#d98a7c;--on-accent:#220d0a;--soft:#301c1a;
+  --s1:#d98a7c;--s2:#e0b36b;--ok:#82cb9c;--warn:#e5b95c;--bad:#ff9489;--info:#94c0ea;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--brand);color:var(--on-brand);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;flex-wrap:wrap}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:24px}h2{font-size:20px}h3{font-size:16px}
+nav{display:flex;gap:2px;margin-top:14px;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--on-brand);opacity:.72;padding:8px 10px;font:500 14px var(--body);cursor:pointer;white-space:nowrap}
+nav button[aria-current="true"]{opacity:1;border-bottom-color:var(--on-brand)}
+main{padding-block:22px 60px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+header .btn{border-color:var(--on-brand);background:var(--on-brand);color:var(--brand)}
+.btn.small{padding:3px 9px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--muted);min-width:0}
+label input,label select,label textarea{color:var(--fg);font-size:14px;font-weight:400}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar .grow{flex:1;min-width:150px}
+.bar input.grow{width:auto}.bar select{width:auto;max-width:100%}
+.notice{background:var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:22px;text-align:center;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.dow{padding:6px;font-size:11px;font-weight:600;color:var(--muted);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);text-align:center}
+.day{min-height:92px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg);text-align:left;padding:5px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0;align-items:stretch}
+.day.out{background:var(--surface);color:var(--muted)}
+.day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.day .n{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;align-self:flex-start;padding:0 5px;border-radius:10px}
+.day.today .n{background:var(--accent);color:var(--on-accent)}
+.ev{font-size:11px;background:var(--soft);border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:4px;align-items:center}
+.ev span{overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 22px}
+.legend span{display:flex;gap:5px;align-items:center}
+.st-enquiry{color:var(--warn)}.st-confirmed{color:var(--info)}.st-progress{color:var(--accent)}.st-completed{color:var(--ok)}.st-cancelled{color:var(--muted)}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:20px;padding:0 8px;font-size:12px;font-weight:500;white-space:nowrap}
+.pay-none{color:var(--bad)}.pay-part{color:var(--warn)}.pay-full{color:var(--ok)}
+.list{border-top:1px solid var(--line)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;text-align:left;cursor:pointer}
+.row:hover{background:var(--surface)}
+.row .who{flex:1;min-width:170px;overflow-wrap:anywhere}
+.row .who b{display:block}.row small,.muted{color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.amt{text-align:right;min-width:112px;font-variant-numeric:tabular-nums}
+.amt small{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+.stat small{display:block;color:var(--muted)}
+.stat b{font:600 22px var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:12px;color:var(--muted)}
+svg text{fill:var(--muted);font:11px var(--body)}
+dialog{width:min(640px,calc(100vw - 20px));max-height:92vh;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:0}
+dialog::backdrop{background:rgba(25,8,6,.6)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.db{padding:16px;display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 56px 96px 32px;gap:6px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.err{color:var(--bad);font-weight:500}
+.chip{display:inline-block;border:1px solid transparent;border-radius:4px;padding:0 4px;font-size:10px;font-weight:600;line-height:16px;white-space:nowrap}
+.du-duty{background:var(--accent);color:var(--on-accent)}
+.du-maybe{border-color:var(--warn);color:var(--warn)}
+.du-free{border-color:var(--ok);color:var(--ok)}
+.du-off{border:1px dashed var(--muted);color:var(--muted)}
+.names .du-off,.legend .du-off{text-decoration:line-through}
+.duty{margin-top:auto;display:flex;min-width:0}.names{display:flex;flex-wrap:wrap;gap:2px}
+.slot{align-self:flex-start;font-size:10px;font-weight:600;line-height:15px;color:var(--ok);white-space:nowrap}
+.slot.some{color:var(--warn)}.slot.full{background:var(--bad);color:var(--bg);border-radius:4px;padding:0 4px}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+label.check{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--fg);font-size:14px;font-weight:400;cursor:pointer}
+label.check input{width:auto}
+.paper{background:#fff;color:#241412;border:1px solid #d9ccc9;padding:20px;border-radius:4px}
+.paper h2{color:#4a1a14;letter-spacing:.06em}
+.paper th,.paper td{border-color:#e9dedb}.paper th{color:#76625f}
+.paper .head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #4a1a14;padding-bottom:12px;margin-bottom:14px}
+.pre{white-space:pre-line;overflow-wrap:anywhere}
+.tot{margin-left:auto;max-width:280px;margin-top:10px;font-variant-numeric:tabular-nums}
+.tot div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:6px;padding:9px 14px;width:max-content;max-width:92vw;z-index:20}
+@media (max-width:620px){
+  .day{min-height:54px;padding:3px}.ev{padding:0;background:none}.ev span{display:none}
+  .day .evs{display:flex;flex-wrap:wrap;gap:3px}
+  .names{display:none}.slot{font-size:9px}.slot.full{padding:0 3px}
+  .day .duty .chip{font-size:9px;padding:0 1px;overflow:hidden;max-width:100%}
+  nav{gap:0}
+  nav button{padding:8px 5px;font-size:12.5px}
+}
+</style>
+<header><div class="wrap">
+  <div class="top"><h1 id="biz">Booking Desk</h1><button class="btn" id="newBtn">New booking</button></div>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap"><div id="banner"></div><div id="view"><div class="empty">Opening your bookings…</div></div></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const toastEl=document.querySelector('#toast'); // held so dialog redraws can't lose it
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS={enquiry:'Enquiry',confirmed:'Confirmed',progress:'In progress',completed:'Completed',cancelled:'Cancelled'};
+const METHODS=['Bank transfer','Cash','DuitNow / QR','Card','E-wallet','Cheque'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const nice=s=>{if(!s)return'';const d=parse(s);return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+' '+d.getFullYear()};
+const today=()=>iso(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// Money is held in whole cents so sums never drift.
+const cents=v=>Math.round((parseFloat(v)||0)*100);
+const num=c=>(c/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+let bookings=[],biz={},counters={},staff={},db=null,dl=null,canWrite=true,demo=false,real=null,mode='loading';
+const ui={tab:'calendar',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:today(),q:'',status:'',period:'month',anchor:new Date(),client:null,staff:'',who:''};
+
+const cur=()=>biz.currency||'RM';
+const money=c=>cur()+' '+num(c);
+const total=b=>Math.max(0,(b.items||[]).reduce((s,i)=>s+Math.round(i.qty*i.price),0)-(b.discount||0));
+const live=b=>(b.payments||[]).filter(p=>!p.voided);
+const paid=b=>live(b).reduce((s,p)=>s+p.amount,0);
+const balance=b=>b.status==='cancelled'?0:total(b)-paid(b);
+const isSale=b=>['confirmed','progress','completed'].includes(b.status);
+const stPill=s=>`<span class="pill st-${esc(s)}">${esc(STATUS[s]||s)}</span>`;
+function payPill(b){const p=paid(b),t=total(b);
+  if(b.status==='cancelled')return p?'<span class="pill pay-part">Money held</span>':'';
+  if(t>0&&p>=t)return'<span class="pill pay-full">Paid in full</span>';
+  if(p>0)return'<span class="pill pay-part">Part paid</span>';
+  return'<span class="pill pay-none">Unpaid</span>'}
+const team=()=>(staff.list||[]).filter(m=>!m.removed);
+const member=id=>(staff.list||[]).find(m=>m.id===id);
+const crew=b=>(b.staff||[]).map(id=>member(id)?.name).filter(Boolean).join(', ');
+const crewText=b=>crew(b)?'Handled by '+crew(b):'No staff assigned';
+const overlap=(a,b)=>a.date<=(b.endDate||b.date)&&(a.endDate||a.date)>=b.date;
+const jobsOn=(id,k)=>bookings.filter(b=>b.status!=='cancelled'&&(b.staff||[]).includes(id)&&onDay(b,k)).sort(byDate);
+const isOff=(m,k)=>(m.off||[]).includes(k);
+// duty = firm job, maybe = enquiry only, off = marked off, free = none of these.
+const dutyState=(m,k)=>{const j=jobsOn(m.id,k);return j.some(isSale)?'duty':j.length?'maybe':isOff(m,k)?'off':'free'};
+const DUTY={duty:'On duty',maybe:'Tentative',off:'Off',free:'Free'};
+const initials=n=>{const w=n.replace(/^Example: /,'').trim().split(/\s+/);return(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase()};
+// A slot is one creator on one confirmed booking. A booking with nobody assigned still holds one.
+const cap=()=>parseInt(biz.slots,10)||4;
+const used=(k,list=bookings)=>list.filter(b=>isSale(b)&&onDay(b,k)).reduce((s,b)=>s+Math.max(1,(b.staff||[]).length),0);
+const offCount=k=>team().filter(m=>dutyState(m,k)!=='duty'&&isOff(m,k)).length;
+const left=k=>Math.max(0,cap()-used(k)-offCount(k));
+const slotText=k=>left(k)?left(k)+' of '+cap()+' slots left':'Full';
+// First date this change would push past the limit, or null.
+function overDate(next){
+  const others=bookings.filter(b=>b.id!==next.id),end=next.endDate||next.date;
+  for(let d=parse(next.date),i=0;iso(d)<=end&&i<366;d=addDays(d,1),i++){const k=iso(d),after=used(k,[...others,next]);
+    if(after>used(k)&&after>cap()-offCount(k))return k}
+  return null;
+}
+const fullMsg=k=>nice(k)+' does not have enough slots left. Choose another date, assign fewer creators, or keep it as an Enquiry.';
+// Other live jobs or off days on the same dates for any of the same people.
+function busyStaff(b){if(b.status==='cancelled'||b.status==='completed')return[];
+  return(b.staff||[]).filter(id=>bookings.some(x=>x.id!==b.id&&x.status!=='cancelled'&&x.status!=='completed'&&(x.staff||[]).includes(id)&&overlap(x,b))||(member(id)?.off||[]).some(k=>onDay(b,k))).map(id=>member(id)?.name).filter(Boolean)}
+// Current team, plus anyone removed who is still on this booking.
+const staffBoxes=(sel,attr)=>{const l=(staff.list||[]).filter(m=>!m.removed||sel.includes(m.id));
+  return l.length?`<div class="checks">${l.map(m=>`<label class="check"><input type="checkbox" ${attr} value="${esc(m.id)}"${sel.includes(m.id)?' checked':''}>${esc(m.name)}${m.role?` <span class="muted">${esc(m.role)}</span>`:''}</label>`).join('')}</div>`:'<p class="muted" style="margin:4px 0">Add your crew in the Staff tab first, then assign them here.</p>'};
+const onDay=(b,d)=>b.date<=d&&d<=(b.endDate||b.date);
+
+function toast(m){const t=toastEl;t.textContent=m;t.hidden=false;
+  const d=$('#dlg');(d.open?d:document.body).appendChild(t);
+  clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+
+/* ---------- storage ---------- */
+const LS='bookingdesk';
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({bookings,biz,counters,staff}));return true}catch(e){toast('This browser could not save the change.');return false}}
+async function write(kind,id,data){
+  if(!canWrite&&!demo){toast('You have view-only access.');return false}
+  if(!demo&&mode==='loading'){toast('Still loading your records. Try again shortly.');return false}
+  const apply=()=>{
+    if(kind==='bookings'){bookings=bookings.filter(b=>b.id!==id);if(data)bookings.push({...data,id})}
+    else if(id==='business')biz=data;else if(id==='staff')staff=data;else counters=data;
+  };
+  try{
+    if(demo){apply()}
+    else if(db){const ref=db.doc(kind+'/'+id);if(data){const {id:_,...body}=data;await ref.set(body)}else await ref.delete();apply()}
+    else{apply();if(!saveLocal())return false}
+    render();return true;
+  }catch(e){
+    toast(e.code==='quota_exceeded'?'Storage is full. Delete old bookings to make room.':'Not saved. Check your access and connection, then try again.');
+    return false;
+  }
+}
+async function nextNo(key,prefix){
+  const used=key==='inv'?bookings.map(b=>b.invoiceNo):bookings.flatMap(b=>(b.payments||[]).map(p=>p.receiptNo));
+  const max=used.reduce((m,s)=>Math.max(m,parseInt(String(s||'').split('-').pop(),10)||0),counters[key]||0);
+  const n=max+1;
+  if(!await write('config','counters',{...counters,[key]:n}))return null;
+  return prefix+'-'+String(n).padStart(4,'0');
+}
+
+async function start(){
+  const c=window.claude;
+  try{
+    if(c&&c.use){
+      c.use('downloads').then(x=>dl=x);
+      c.use('user').then(async u=>{if(u&&await u.can('data.write')===false){canWrite=false;render()}});
+      db=await c.use('db');
+    }
+  }catch(e){db=null}
+  if(!db){
+    try{const s=JSON.parse(localStorage.getItem(LS)||'{}');bookings=s.bookings||[];biz=s.biz||{};counters=s.counters||{};staff=s.staff||{}}catch(e){}
+    mode='local';render();return;
+  }
+  const got={b:false,c:false};
+  const timer=setTimeout(()=>{if(mode==='loading'){$('#view').innerHTML='<div class="empty">Your records can\'t be reached yet. Check your connection and keep this page open.</div>'}},10000);
+  const ready=()=>{if(got.b&&got.c){clearTimeout(timer);mode='db'}if(mode==='db')render()};
+  const fail=()=>{clearTimeout(timer);canWrite=false;mode='db';render();toast('Lost access to the saved records.')};
+  db.collection('bookings').onSnapshot(s=>{
+    const list=s.docs.map(d=>({...JSON.parse(JSON.stringify(d.data())),id:d.id}));
+    if(demo)real.bookings=list;else bookings=list;
+    if(!s.metadata.fromCache)got.b=true;ready()},fail);
+  db.collection('config').onSnapshot(s=>{
+    const f=id=>{const d=s.docs.find(x=>x.id===id);return d?JSON.parse(JSON.stringify(d.data())):{}};
+    if(demo){real.biz=f('business');real.counters=f('counters');real.staff=f('staff')}else{biz=f('business');counters=f('counters');staff=f('staff')}
+    if(!s.metadata.fromCache)got.c=true;ready()},fail);
+}
+
+/* ---------- example mode (never saved) ---------- */
+function startDemo(){
+  real={bookings,biz,counters,staff};demo=true;
+  const t=new Date(),m=(client,title,off,status,price,pays,n)=>({id:'ex'+n,client:{name:client,phone:'012-000 000'+n,email:''},title,date:iso(addDays(t,off)),endDate:'',time:'10:00',status,items:[{desc:title,qty:1,price:price*100}],discount:0,notes:'',invoiceNo:'',payments:pays.map((p,i)=>({id:'p'+n+i,amount:p[0]*100,date:iso(addDays(t,p[1])),method:'Bank transfer',receiptNo:'RCP-00'+n+i,voided:false}))});
+  bookings=[m('Example: Nadia','Wedding day content',4,'confirmed',2800,[[800,-6]],1),
+    m('Example: Daniel Tan','Reception content',0,'progress',4200,[[2000,-14],[1000,-2]],2),
+    m('Example: Priya','Nikah content',-3,'completed',350,[[100,-12],[250,-3]],3),
+    m('Example: Hafiz','Engagement content',11,'enquiry',900,[],4),
+    m('Example: Mei Ling','Solemnisation content',-40,'completed',1500,[[1500,-40]],5),
+    m('Example: Nadia','Sanding content',19,'confirmed',3600,[[1000,-1]],6)];
+  biz={name:'Your Business Name',currency:'RM'};counters={};
+  staff={list:['Ezy','Fatin','Jannah','Aishah'].map((name,i)=>({id:'s'+(i+1),name,role:'WCC',phone:''}))};
+  [['s1','s2','s3','s4'],['s1','s3'],['s2'],[],['s1'],['s4']].forEach((v,i)=>bookings[i].staff=v);render();
+}
+function stopDemo(){demo=false;({bookings,biz,counters,staff}=real);ui.client=null;ui.staff='';ui.who='';render()}
+
+/* ---------- views ---------- */
+const TABS=[['calendar','Calendar'],['bookings','Bookings'],['clients','Clients'],['staff','Staff'],['reports','Reports'],['settings','Settings']];
+function render(){
+  if(mode==='loading'&&!demo)return;
+  $('#biz').textContent=biz.name||'Booking Desk';
+  $('#newBtn').hidden=!canWrite&&!demo;
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${ui.tab===k}">${l}</button>`).join('');
+  let b='';
+  if(demo)b='<div class="notice"><span>You are viewing example data. Nothing here is saved.</span><button class="btn small" data-act="exit">Exit examples</button></div>';
+  else if(mode==='local')b='<div class="notice"><span>Shared storage is unavailable in this view. Records are kept only in this browser.</span></div>';
+  if(!demo&&!bookings.length&&ui.tab!=='settings')b+=`<div class="notice"><span>No bookings yet. ${canWrite?'Add your business details in Settings, then choose New booking.':''}</span><button class="btn small" data-act="demo">See it with examples</button></div>`;
+  $('#banner').innerHTML=b;
+  if(ui.tab==='settings'&&$('#settingsForm'))return; // keep what is being typed
+  const focus=document.activeElement&&document.activeElement.id==='q';
+  const typed=[...document.querySelectorAll('#staffForm input')].map(i=>[i.id,i.value,i===document.activeElement]);
+  $('#view').innerHTML={calendar:vCal,bookings:vList,clients:vClients,staff:vStaff,reports:vReports,settings:vSettings}[ui.tab]();
+  typed.forEach(([id,v,f])=>{const i=document.getElementById(id);if(i){i.value=v;if(f)i.focus()}});
+  if(focus){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+}
+function rowHTML(b){return`<button class="row" data-open="${esc(b.id)}">
+ <span class="who"><b>${esc(b.client.name)}</b><small>${esc(b.title)} · ${nice(b.date)}${b.endDate&&b.endDate!==b.date?' to '+nice(b.endDate):''}${b.time?' · '+esc(b.time):''}</small><small style="display:block">${esc(crewText(b))}</small></span>
+ <span class="tags">${stPill(b.status)}${payPill(b)}</span>
+ <span class="amt">${money(total(b))}<small>Balance ${money(balance(b))}</small></span></button>`}
+const byDate=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
+
+function vCal(){
+  const m=ui.month,first=addDays(m,-((m.getDay()+6)%7));
+  const weeks=Math.ceil((((m.getDay()+6)%7)+new Date(m.getFullYear(),m.getMonth()+1,0).getDate())/7);
+  let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const crewList=team(),who=crewList.find(x=>x.id===ui.who);if(!who)ui.who='';
+  for(let i=0;i<weeks*7;i++){
+    const d=addDays(first,i),k=iso(d),ev=bookings.filter(b=>b.status!=='cancelled'&&onDay(b,k)&&(!who||(b.staff||[]).includes(who.id))).sort(byDate);
+    let duty='',said='';
+    const inMonth=d.getMonth()===m.getMonth();
+    const slot=!who&&inMonth&&(k>=today()||used(k))?`<span class="slot ${left(k)===0?'full':left(k)<cap()?'some':''}">${left(k)?left(k)+' left':'Full'}</span>`:'';
+    if(!who&&inMonth)said+=', '+slotText(k);
+    if(who){const st=dutyState(who,k);said=', '+DUTY[st];duty=`<span class="duty"><span class="chip du-${st}">${DUTY[st]}</span></span>`}
+    else{const on=crewList.filter(x=>jobsOn(x.id,k).length),off=crewList.filter(x=>dutyState(x,k)==='off');
+      if(on.length||off.length){said+=', '+(on.length?'on duty: '+on.map(x=>x.name).join(', '):'')+(off.length?' off: '+off.map(x=>x.name).join(', '):'');
+        duty=`<span class="duty"><span class="names">${on.map(x=>`<span class="chip du-${dutyState(x,k)}">${esc(initials(x.name))}</span>`).join('')}${off.map(x=>`<span class="chip du-off">${esc(initials(x.name))}</span>`).join('')}</span></span>`}}
+    cells+=`<button class="day ${d.getMonth()!==m.getMonth()?'out':''} ${k===today()?'today':''} ${k===ui.sel?'sel':''}" data-day="${k}" aria-label="${esc(nice(k)+', '+ev.length+' bookings'+said)}"><span class="n">${d.getDate()}</span>${slot}<span class="evs">${ev.slice(0,3).map(b=>`<div class="ev"><i class="dot st-${esc(b.status)}"></i><span>${esc(b.client.name)}</span></div>`).join('')}${ev.length>3?`<small class="muted">+${ev.length-3}</small>`:''}</span>${duty}</button>`;
+  }
+  const sel=bookings.filter(b=>onDay(b,ui.sel)&&(!who||(b.staff||[]).includes(who.id))).sort(byDate);
+    return`<div class="bar"><h2 class="grow">${MONTHS[m.getMonth()]} ${m.getFullYear()}</h2>
+   <button class="btn" data-move="-1" aria-label="Previous month">‹</button><button class="btn" data-move="0">Today</button><button class="btn" data-move="1" aria-label="Next month">›</button></div>
+   ${crewList.length?`<div class="bar acts" role="group" aria-label="Show schedule for">${[{id:'',name:'Whole team'},...crewList].map(x=>`<button class="btn ${ui.who===x.id?'primary':''}" data-who="${esc(x.id)}" aria-pressed="${ui.who===x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
+   <div class="cal">${cells}</div>
+   <div class="legend">${Object.entries(STATUS).filter(([k])=>k!=='cancelled').map(([k,l])=>`<span><i class="dot st-${k}"></i>${l}</span>`).join('')}${crewList.length?'<span><span class="chip du-duty">AB</span>Staff on duty</span><span><span class="chip du-maybe">AB</span>Tentative</span><span><span class="chip du-off">AB</span>Off</span>':''}</div>
+   <div class="bar"><h3 class="grow">${nice(ui.sel)} · ${who?esc(who.name)+': '+DUTY[dutyState(who,ui.sel)]:slotText(ui.sel)}</h3>${canWrite||demo?`<button class="btn small" data-act="newOn">Book this date</button>`:''}</div>
+   ${sel.length?`<div class="list">${sel.map(rowHTML).join('')}</div>`:'<div class="empty">Nothing booked on this date.</div>'}
+   ${dayRoster(who?[who]:crewList,ui.sel)}
+   ${who?monthSchedule(who,m):''}`;
+}
+function monthSchedule(who,m){
+  const pre=m.getFullYear()+'-'+pad(m.getMonth()+1),first=pre+'-01',last=iso(new Date(m.getFullYear(),m.getMonth()+1,0));
+  const jobs=bookings.filter(b=>b.status!=='cancelled'&&(b.staff||[]).includes(who.id)&&b.date<=last&&(b.endDate||b.date)>=first).sort(byDate);
+  const off=(who.off||[]).filter(k=>k.startsWith(pre)).sort();
+  return`<h3 style="margin:24px 0 6px">${esc(who.name)}'s schedule, ${MONTHS[m.getMonth()]} · ${jobs.length} job${jobs.length===1?'':'s'}</h3>
+  ${jobs.length?`<div class="list">${jobs.map(rowHTML).join('')}</div>`:'<p class="muted">No jobs this month.</p>'}
+  ${off.length?`<p class="muted">Off days: ${off.map(nice).join(', ')}</p>`:''}`;
+}
+function dayRoster(list,k){
+  if(!list.length)return`<p class="muted" style="margin-top:18px">Add your crew in the Staff tab to see who is on duty and who is free.</p>`;
+  const w=canWrite||demo,free=list.filter(m=>dutyState(m,k)==='free').length;
+  return`<h3 style="margin:24px 0 6px">Staff availability · ${free} of ${list.length} free</h3><div class="list">${['duty','maybe','free','off'].flatMap(st=>list.filter(m=>dutyState(m,k)===st)).map(m=>{
+    const st=dutyState(m,k),jobs=jobsOn(m.id,k),off=isOff(m,k);
+    return`<div class="row" style="cursor:default"><span class="who"><b>${esc(m.name)}</b><small>${esc([m.role,...jobs.map(b=>(b.time?b.time+' ':'')+b.client.name+', '+b.title)].filter(Boolean).join(' · '))}</small>${off&&jobs.length?'<small class="err" style="display:block">Marked off but assigned to a job</small>':''}</span>
+    <span class="acts"><span class="chip du-${st}">${DUTY[st]}</span>${w&&(off||!jobs.length)?`<button class="btn small" data-off="${esc(m.id)}">${off?'Remove off day':'Mark off'}</button>`:''}</span></div>`}).join('')}</div>`;
+}
+function vList(){
+  const q=ui.q.toLowerCase();
+  const l=bookings.filter(b=>(!ui.staff||(ui.staff==='none'?!crew(b):(b.staff||[]).includes(ui.staff)))&&(!ui.status||(ui.status==='owing'?balance(b)>0&&isSale(b):b.status===ui.status))&&(!q||(b.client.name+' '+b.title+' '+b.client.phone+' '+(b.invoiceNo||'')+' '+crew(b)).toLowerCase().includes(q))).sort((a,b)=>byDate(b,a));
+  return`<div class="bar"><input id="q" class="grow" placeholder="Search client, order, staff, phone or invoice" aria-label="Search bookings" value="${esc(ui.q)}">
+  <select id="fs" aria-label="Filter by status"><option value="">All statuses</option><option value="owing"${ui.status==='owing'?' selected':''}>Balance owing</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${ui.status===k?' selected':''}>${v}</option>`).join('')}</select>
+  <select id="fm" aria-label="Filter by staff"><option value="">All staff</option>${opts([['none','Not assigned'],...team().map(m=>[m.id,m.name])],ui.staff)}</select></div>
+  ${l.length?`<div class="list">${l.map(rowHTML).join('')}</div>`:'<div class="empty">No bookings to show.</div>'}`;
+}
+const ckey=c=>(c.name.trim().toLowerCase()+'|'+(c.phone||'').replace(/\D/g,''));
+function clients(){
+  const m=new Map();
+  [...bookings].sort(byDate).forEach(b=>{const k=ckey(b.client);if(!m.has(k))m.set(k,{key:k,list:[]});const c=m.get(k);c.list.push(b);c.info=b.client});
+  return[...m.values()].map(c=>{
+    const up=c.list.find(b=>(b.endDate||b.date)>=today()&&b.status!=='cancelled');
+    return{...c,focus:up||c.list[c.list.length-1],total:c.list.filter(isSale).reduce((s,b)=>s+total(b),0),paid:c.list.reduce((s,b)=>s+paid(b),0),owe:c.list.filter(isSale).reduce((s,b)=>s+balance(b),0)};
+  }).sort((a,b)=>a.info.name.localeCompare(b.info.name));
+}
+function vClients(){
+  const l=clients();
+  if(!l.length)return'<div class="empty">Clients appear here once you add a booking.</div>';
+  return`<div class="bar"><h2 class="grow">Clients</h2><span class="muted">Outstanding ${money(l.reduce((s,c)=>s+c.owe,0))}</span></div><div class="list">${l.map(c=>`
+   <button class="row" data-client="${esc(c.key)}" aria-expanded="${ui.client===c.key}">
+   <span class="who"><b>${esc(c.info.name)}</b><small>${esc([c.info.phone,c.info.email].filter(Boolean).join(' · '))} · ${c.list.length} booking${c.list.length>1?'s':''}</small><small style="display:block">${esc(crewText(c.focus))}</small></span>
+   <span class="tags">${stPill(c.focus.status)}${payPill(c.focus)}</span>
+   <span class="amt">${money(c.owe)} due<small>Paid ${money(c.paid)} · Sales ${money(c.total)}</small></span></button>
+   ${ui.client===c.key?`<div style="padding-left:16px">${c.list.slice().reverse().map(rowHTML).join('')}</div>`:''}`).join('')}</div>`;
+}
+
+function vStaff(){
+  const w=canWrite||demo,l=team();
+  const open=bookings.filter(b=>b.status!=='cancelled'&&b.status!=='completed'&&(b.endDate||b.date)>=today()).sort(byDate);
+  const none=open.filter(b=>!crew(b));
+  return`<div class="bar"><h2 class="grow">Staff and crew</h2></div>
+  ${w?`<form id="staffForm" style="margin-bottom:20px"><div class="grid2"><label>Name<input id="m_name" required></label><label>Role (optional)<input id="m_role"></label><label>Phone (optional)<input id="m_phone" type="tel"></label></div><div class="acts" style="margin-top:8px"><button class="btn primary" type="submit">Add staff</button></div></form>`:''}
+  ${l.length?l.map(m=>{const jobs=open.filter(b=>(b.staff||[]).includes(m.id));
+    return`<div class="bar" style="margin:18px 0 6px"><div class="grow"><h3>${esc(m.name)}</h3><div class="muted">${esc([m.role,m.phone].filter(Boolean).join(' · '))}${m.role||m.phone?' · ':''}${jobs.length} upcoming job${jobs.length===1?'':'s'}</div></div>${w?`<button class="btn small danger" data-unstaff="${esc(m.id)}">Remove</button>`:''}</div>
+    ${jobs.length?`<div class="list">${jobs.map(rowHTML).join('')}</div>`:''}`}).join(''):'<div class="empty">No staff yet. Add each person who handles your clients.</div>'}
+  ${none.length?`<h3 style="margin:26px 0 6px">Upcoming jobs with no staff</h3><div class="list">${none.map(rowHTML).join('')}</div>`:''}`;
+}
+
+function periodData(){
+  const a=ui.anchor,y=a.getFullYear(),m=a.getMonth();let from,to,buckets=[],label;
+  if(ui.period==='week'){
+    const s=addDays(a,-((a.getDay()+6)%7));from=iso(s);to=iso(addDays(s,6));label=nice(from)+' to '+nice(to);
+    for(let i=0;i<7;i++){const d=addDays(s,i);buckets.push({key:iso(d),label:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],full:nice(iso(d))})}
+  }else if(ui.period==='month'){
+    const n=new Date(y,m+1,0).getDate();from=iso(new Date(y,m,1));to=iso(new Date(y,m,n));label=MONTHS[m]+' '+y;
+    for(let i=1;i<=n;i++){const k=iso(new Date(y,m,i));buckets.push({key:k,label:String(i),full:nice(k)})}
+  }else{
+    from=y+'-01-01';to=y+'-12-31';label=String(y);
+    MONTHS.forEach((n,i)=>buckets.push({key:y+'-'+pad(i+1),label:n.slice(0,3),full:n+' '+y}));
+  }
+  const len=buckets[0].key.length;
+  const inR=d=>d>=from&&d<=to;
+  const sales=bookings.filter(b=>isSale(b)&&inR(b.date));
+  const pays=bookings.flatMap(b=>live(b).map(p=>({...p,b}))).filter(p=>inR(p.date));
+  buckets.forEach(k=>{k.sales=sales.filter(b=>b.date.slice(0,len)===k.key).reduce((s,b)=>s+total(b),0);k.got=pays.filter(p=>p.date.slice(0,len)===k.key).reduce((s,p)=>s+p.amount,0)});
+  return{from,to,label,buckets,sales,pays};
+}
+function chart(bk){
+  const W=Math.max(320,Math.min(1000,$('#view').clientWidth||700)),H=220,L=48,B=22,T=8;
+  const max=Math.max(...bk.map(b=>Math.max(b.sales,b.got)),10000);
+  const mag=Math.pow(10,Math.floor(Math.log10(max/4))),step=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x*4>=max),top=step*4;
+  const y=v=>T+(H-T-B)*(1-v/top),slot=(W-L)/bk.length,bw=Math.max(2,slot*.36);
+  const short=v=>v>=100000?+(v/100000).toFixed(1)+'k':String(Math.round(v/100));
+  let s='';
+  for(let i=0;i<=4;i++){const v=step*i;s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`}
+  const every=Math.ceil(26/slot);
+  bk.forEach((b,i)=>{const x=L+slot*i+slot/2;
+    s+=`<g><title>${esc(b.full)}: sales ${money(b.sales)}, collected ${money(b.got)}</title><rect x="${x-slot/2}" y="${T}" width="${slot}" height="${H-T-B}" style="fill:transparent"/><rect x="${x-bw}" y="${y(b.sales)}" width="${bw}" height="${y(0)-y(b.sales)}" style="fill:var(--s1)"/><rect x="${x}" y="${y(b.got)}" width="${bw}" height="${y(0)-y(b.got)}" style="fill:var(--s2)"/></g>`;
+    if(i%every===0)s+=`<text x="${x}" y="${H-6}" text-anchor="middle">${esc(b.label)}</text>`});
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Sales and money collected">${s}</svg>`;
+}
+function vReports(){
+  const p=periodData(),S=p.sales.reduce((s,b)=>s+total(b),0),G=p.pays.reduce((s,x)=>s+x.amount,0),O=p.sales.reduce((s,b)=>s+balance(b),0);
+  const top=new Map();p.sales.forEach(b=>{const k=ckey(b.client),c=top.get(k)||{name:b.client.name,n:0,v:0};c.n++;c.v+=total(b);top.set(k,c)});
+  const rows=p.buckets.filter(b=>b.sales||b.got);
+  return`<div class="bar"><div class="acts">${['week','month','year'].map(k=>`<button class="btn ${ui.period===k?'primary':''}" data-period="${k}" aria-pressed="${ui.period===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+  <h2 class="grow">${p.label}</h2><button class="btn" data-shift="-1" aria-label="Previous period">‹</button><button class="btn" data-shift="0">Current</button><button class="btn" data-shift="1" aria-label="Next period">›</button></div>
+  <div class="stats"><div class="stat"><small>Sales</small><b>${money(S)}</b></div><div class="stat"><small>Money collected</small><b>${money(G)}</b></div><div class="stat"><small>Balance still due</small><b>${money(O)}</b></div><div class="stat"><small>Bookings · average value</small><b>${p.sales.length}</b><small>${money(p.sales.length?Math.round(S/p.sales.length):0)}</small></div></div>
+  <div class="legend" style="margin:0 0 6px"><span><i class="dot" style="color:var(--s1)"></i>Sales (${esc(cur())})</span><span><i class="dot" style="color:var(--s2)"></i>Collected (${esc(cur())})</span></div>
+  ${chart(p.buckets)}
+  <p class="muted">Sales counts confirmed, in progress and completed bookings on their booking date. Collected counts payments on the day received.</p>
+  ${rows.length?`<div class="scroll"><table><tr><th>${ui.period==='year'?'Month':'Date'}</th><th>Sales</th><th>Collected</th></tr>${rows.map(r=>`<tr><td>${r.full}</td><td>${money(r.sales)}</td><td>${money(r.got)}</td></tr>`).join('')}</table></div>`:'<div class="empty">No sales or payments in this period.</div>'}
+  ${top.size?`<h3 style="margin:22px 0 6px">Top clients</h3><div class="scroll"><table><tr><th>Client</th><th>Bookings</th><th>Sales</th></tr>${[...top.values()].sort((a,b)=>b.v-a.v).slice(0,5).map(c=>`<tr><td>${esc(c.name)}</td><td>${c.n}</td><td>${money(c.v)}</td></tr>`).join('')}</table></div>`:''}
+  <div class="acts" style="margin-top:16px"><button class="btn" data-act="csv">Download this report (CSV)</button></div>`;
+}
+function vSettings(){
+  const f=(k,l,ph)=>`<label>${l}<input id="s_${k}" value="${esc(biz[k])}" placeholder="${ph||''}"></label>`;
+  return`<form id="settingsForm" style="display:flex;flex-direction:column;gap:12px;max-width:620px"><h2>Business details</h2><p class="muted" style="margin:0">These appear on your invoices and receipts.</p>
+  <div class="grid2">${f('name','Business name')}${f('regNo','Registration number')}${f('phone','Phone')}${f('email','Email')}${f('currency','Currency','RM')}${f('slots','Slots per date','4')}</div>
+  <label>Address<textarea id="s_address" rows="3">${esc(biz.address)}</textarea></label>
+  <label>Payment instructions shown on invoices<textarea id="s_payInfo" rows="3" placeholder="Bank name, account name and number">${esc(biz.payInfo)}</textarea></label>
+  <div class="acts"><button class="btn primary" type="submit"${!canWrite&&!demo?' disabled':''}>Save details</button></div></form>`;
+}
+
+/* ---------- dialogs ---------- */
+function open(title,body){
+  const d=$('#dlg');
+  d.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button class="btn small" type="button" data-act="close">Close</button></div><div class="db">${body}</div>`;
+  if(!d.open)d.showModal();d.scrollTop=0;
+}
+const close=()=>{const d=$('#dlg');document.body.appendChild(toastEl);if(d.open)d.close()};
+const find=id=>bookings.find(b=>b.id===id);
+const opts=(arr,sel)=>arr.map(([k,v])=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+const itemRow=i=>`<div class="item"><input class="i-d" aria-label="Item description" placeholder="Item or service" value="${esc(i.desc)}"><input class="i-q" aria-label="Quantity" type="number" min="0" step="any" value="${i.qty}"><input class="i-p" aria-label="Unit price" type="number" min="0" step="0.01" placeholder="Price" value="${i.price?(i.price/100).toFixed(2):''}"><button type="button" class="btn small" data-act="rmItem" aria-label="Remove item">×</button></div>`;
+
+function form(id,date){
+  if(!canWrite&&!demo)return toast('You have view-only access.');
+  const b=id?find(id):{client:{name:'',phone:'',email:''},title:'',date:date||today(),endDate:'',time:'',status:'confirmed',items:[{desc:'',qty:1,price:0}],discount:0,notes:''};
+  open(id?'Edit booking':'New booking',`<form id="bf" data-id="${esc(id||'')}" class="db" style="padding:0">
+  <div class="grid2"><label>Client name<input id="f_name" list="cl" required value="${esc(b.client.name)}"></label><label>Phone<input id="f_phone" type="tel" value="${esc(b.client.phone)}"></label><label>Email<input id="f_email" type="email" value="${esc(b.client.email)}"></label></div>
+  <datalist id="cl">${clients().map(c=>`<option value="${esc(c.info.name)}">`).join('')}</datalist>
+  <label>Order or project<input id="f_title" required value="${esc(b.title)}"></label>
+  <div class="grid2"><label>Date<input id="f_date" type="date" required value="${esc(b.date)}"></label><label>End date (if more than one day)<input id="f_end" type="date" value="${esc(b.endDate)}"></label><label>Time<input id="f_time" type="time" value="${esc(b.time)}"></label><label>Status<select id="f_status">${opts(Object.entries(STATUS),b.status)}</select></label></div>
+  <div><h3>Staff handling this client</h3>${staffBoxes(b.staff||[],'name="f_staff"')}</div>
+  <div><h3>Items</h3><p class="muted" style="margin:0 0 6px">Description, quantity, unit price</p><div id="items" style="display:flex;flex-direction:column;gap:6px">${b.items.map(itemRow).join('')}</div><button type="button" class="btn small" data-act="addItem" style="margin-top:6px">Add item</button></div>
+  <div class="grid2"><label>Discount<input id="f_disc" type="number" min="0" step="0.01" value="${b.discount?(b.discount/100).toFixed(2):''}"></label>
+  ${id?'':`<label>Deposit received now (optional)<input id="f_dep" type="number" min="0" step="0.01"></label><label>Deposit paid by<select id="f_method">${opts(METHODS.map(m=>[m,m]))}</select></label>`}</div>
+  <label>Notes<textarea id="f_notes" rows="2">${esc(b.notes)}</textarea></label>
+  <div class="err" id="ferr" role="alert"></div><div class="acts"><button class="btn primary" type="submit">Save booking</button></div></form>`);
+}
+async function saveForm(f){
+  const v=k=>($('#f_'+k)?$('#f_'+k).value.trim():''),id=f.dataset.id,old=id?find(id):null,err=m=>{$('#ferr').textContent=m};
+  const items=[...f.querySelectorAll('.item')].map(r=>({desc:r.querySelector('.i-d').value.trim(),qty:Math.max(0,parseFloat(r.querySelector('.i-q').value)||0),price:Math.max(0,cents(r.querySelector('.i-p').value))})).filter(i=>i.desc||i.price);
+  const b={...(old||{payments:[],invoiceNo:'',invoiceDate:'',created:today()}),id:id||uid(),client:{name:v('name'),phone:v('phone'),email:v('email')},title:v('title'),date:v('date'),endDate:v('end'),time:v('time'),status:v('status'),staff:[...f.querySelectorAll('[name=f_staff]:checked')].map(x=>x.value),items,discount:Math.max(0,cents(v('disc'))),notes:v('notes')};
+  if(!b.client.name||!b.title||!b.date)return err('Enter the client name, order and date.');
+  if(b.endDate&&b.endDate<b.date)return err('The end date is before the start date.');
+  if(b.status!=='cancelled'&&total(b)<paid(b))return err('The total is less than the '+money(paid(b))+' already paid. Raise the price or void a payment first.');
+  const over=overDate(b);if(over)return err(fullMsg(over));
+  const dep=cents(v('dep'));
+  if(dep<0||dep>total(b))return err('The deposit must be between 0 and the booking total.');
+  const clash=bookings.filter(x=>x.id!==b.id&&isSale(x)&&isSale(b)&&x.date<=(b.endDate||b.date)&&(x.endDate||x.date)>=b.date);
+  const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  if(dep>0){const no=await nextNo('rcp','RCP');if(!no){btn.disabled=false;return}b.payments=[{id:uid(),amount:dep,date:today(),method:v('method'),receiptNo:no,voided:false}]}
+  if(await write('bookings',b.id,b)){ui.sel=b.date;ui.month=new Date(parse(b.date).getFullYear(),parse(b.date).getMonth(),1);render();detail(b.id);const busy=busyStaff(b);toast(busy.length?'Saved. Note: '+busy.join(', ')+' has another job or an off day on these dates.':clash.length?'Saved. Note: '+clash.length+' other booking(s) share this date.':'Booking saved.')}
+  else btn.disabled=false;
+}
+function detail(id){
+  const b=find(id);if(!b)return close();
+  const w=canWrite||demo,bal=balance(b);
+  open(b.client.name,`<div><h3>${esc(b.title)}</h3><div class="muted">${nice(b.date)}${b.endDate&&b.endDate!==b.date?' to '+nice(b.endDate):''} ${esc(b.time)}<br>${esc([b.client.phone,b.client.email].filter(Boolean).join(' · '))}</div>${b.notes?`<p class="pre">${esc(b.notes)}</p>`:''}</div>
+  <div class="bar" style="margin:0">${payPill(b)}<label class="grow">Status<select id="dStatus" data-id="${esc(id)}"${w?'':' disabled'}>${opts(Object.entries(STATUS),b.status)}</select></label></div>
+  <div><h3>Staff handling this client</h3>${w?staffBoxes(b.staff||[],'data-assign="'+esc(id)+'"'):`<p class="muted">${esc(crewText(b))}</p>`}${busyStaff(b).length?`<p class="err" style="margin:6px 0 0">Has another job or an off day on these dates: ${esc(busyStaff(b).join(', '))}</p>`:''}</div>
+  <div class="stats" style="margin:0"><div class="stat"><small>Total</small><b>${money(total(b))}</b></div><div class="stat"><small>Paid</small><b>${money(paid(b))}</b></div><div class="stat"><small>Balance to pay</small><b>${money(bal)}</b></div></div>
+  <div><h3>Payments</h3>${(b.payments||[]).length?`<div class="list">${b.payments.map(p=>`<div class="row" style="cursor:default"><span class="who"><b>${money(p.amount)}${p.voided?' (void)':''}</b><small>${nice(p.date)} · ${esc(p.method)} · ${esc(p.receiptNo)}</small></span><span class="acts"><button class="btn small" data-receipt="${esc(p.id)}" data-id="${esc(id)}">Receipt</button>${w&&!p.voided?`<button class="btn small danger" data-void="${esc(p.id)}" data-id="${esc(id)}">Void</button>`:''}</span></div>`).join('')}</div>`:'<p class="muted">No payments yet.</p>'}</div>
+  ${w&&bal>0?`<form id="pf" data-id="${esc(id)}"><h3>${paid(b)?'Add payment':'Add deposit'}</h3><div class="grid2"><label>Amount (${esc(cur())})<input id="p_amt" type="number" min="0.01" step="0.01" required></label><label>Date received<input id="p_date" type="date" required value="${today()}"></label><label>Method<select id="p_method">${opts(METHODS.map(m=>[m,m]))}</select></label></div><div class="err" id="perr" role="alert"></div><div class="acts" style="margin-top:8px"><button class="btn primary" type="submit">Record payment</button><button class="btn" type="button" data-act="full" data-amt="${(bal/100).toFixed(2)}">Fill full balance</button></div></form>`:''}
+  <div class="acts"><button class="btn primary" data-invoice="${esc(id)}">${b.invoiceNo?'View invoice '+esc(b.invoiceNo):'Issue invoice'}</button>${w?`<button class="btn" data-edit="${esc(id)}">Edit booking</button>${(b.payments||[]).length||b.invoiceNo?'':`<button class="btn danger" data-del="${esc(id)}">Delete</button>`}`:''}</div>`);
+}
+async function addPayment(f){
+  const b=find(f.dataset.id),amt=cents($('#p_amt').value);
+  if(amt<=0||amt>balance(b)){$('#perr').textContent='Enter an amount up to the balance of '+money(balance(b))+'.';return}
+  const date=$('#p_date').value,method=$('#p_method').value,btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const no=await nextNo('rcp','RCP');
+  if(no&&await write('bookings',b.id,{...b,payments:[...(b.payments||[]),{id:uid(),amount:amt,date,method,receiptNo:no,voided:false}]})){detail(b.id);toast('Payment recorded. Receipt '+no+' is ready.')}
+  else btn.disabled=false;
+}
+
+/* ---------- invoice & receipt ---------- */
+function docModel(b,payId){
+  const t=total(b),sub=(b.items||[]).reduce((s,i)=>s+Math.round(i.qty*i.price),0);
+  const d={biz:[biz.regNo&&'Reg. no. '+biz.regNo,biz.address,biz.phone,biz.email].filter(Boolean).join('\n'),name:biz.name||'Your business',
+    to:[b.client.name,b.client.phone,b.client.email].filter(Boolean).join('\n'),ref:b.title+' ('+nice(b.date)+')'};
+  if(payId){
+    const i=b.payments.findIndex(p=>p.id===payId),p=b.payments[i];
+    const upto=b.payments.slice(0,i+1).filter(x=>!x.voided).reduce((s,x)=>s+x.amount,0);
+    Object.assign(d,{kind:p.voided?'RECEIPT (VOID)':'RECEIPT',no:p.receiptNo,date:p.date,toLabel:'Received from',
+      rows:[[(upto-p.amount===0&&upto<t?'Deposit':upto>=t?'Final payment':'Part payment')+' by '+p.method,'','',num(p.amount)]],
+      totals:[['Amount received',money(p.amount)],['Booking total',money(t)],['Paid to date',money(upto)],['Balance',money(Math.max(0,t-upto))]],foot:'Thank you for your payment.'});
+  }else{
+    Object.assign(d,{kind:b.status==='cancelled'?'INVOICE (CANCELLED)':'INVOICE',no:b.invoiceNo,date:b.invoiceDate,toLabel:'Bill to',
+      rows:b.items.map(i=>[i.desc,String(i.qty),num(i.price),num(Math.round(i.qty*i.price))]),
+      totals:[['Subtotal',money(sub)],...(b.discount?[['Discount','- '+money(b.discount)]]:[]),['Total',money(t)],['Paid',money(paid(b))],['Balance due',money(balance(b))]],
+      foot:biz.payInfo?'Payment instructions\n'+biz.payInfo:''});
+  }
+  return d;
+}
+function showDoc(id,payId){
+  const d=docModel(find(id),payId);
+  open(d.kind[0]+d.kind.slice(1).toLowerCase()+' '+d.no,`<div class="paper"><div class="head"><div><h3>${esc(d.name)}</h3><div class="pre">${esc(d.biz)}</div></div><div><h2>${d.kind}</h2><div>No. ${esc(d.no)}<br>${nice(d.date)}</div></div></div>
+  <p class="pre"><b>${d.toLabel}</b>\n${esc(d.to)}</p><p><b>For:</b> ${esc(d.ref)}</p>
+  <div class="scroll"><table><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount (${esc(cur())})</th></tr>${d.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="tot">${d.totals.map((r,i)=>`<div${i===d.totals.length-1?' style="font-weight:600;border-top:2px solid #4a1a14"':''}><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}</div>
+  <p class="pre">${esc(d.foot)}</p></div>
+  <div class="acts"><button class="btn primary" data-pdf="${esc(id)}" data-pay="${esc(payId||'')}">Download PDF</button><button class="btn" data-open="${esc(id)}">Back to booking</button></div>`);
+}
+async function save(filename,data){
+  if(!dl)return toast('Downloads are not available in this view.');
+  try{await dl.save({filename,data})}catch(e){if(e.code!=='declined')toast('The file could not be saved. Try again.')}
+}
+function makePDF(d){
+  const {jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'});let y=20;
+  const page=h=>{if(y+h>282){p.addPage();y=20}};
+  const text=(s,x,o={})=>{p.setFont('helvetica',o.bold?'bold':'normal');p.setFontSize(o.size||10);p.text(String(s),x,y,{align:o.align||'left'})};
+  const block=(s,x,w)=>{p.setFont('helvetica','normal');p.setFontSize(10);p.splitTextToSize(String(s),w).forEach(l=>{page(5);p.text(l,x,y);y+=5})};
+  p.setTextColor(74,26,20);text(d.kind,195,{bold:true,size:18,align:'right'});
+  p.setFont('helvetica','bold');p.setFontSize(14);const nm=p.splitTextToSize(d.name,100);p.text(nm,15,y);
+  p.setTextColor(36,20,18);const top=y+nm.length*6;
+  y=27;text('No. '+d.no,195,{align:'right'});y=32;text(nice(d.date),195,{align:'right'});
+  y=top;block(d.biz,15,110);y=Math.max(y,38)+2;
+  p.setDrawColor(74,26,20);p.setLineWidth(.8);p.line(15,y,195,y);y+=8;
+  text(d.toLabel,15,{bold:true});y+=5;block(d.to,15,120);y+=3;block('For: '+d.ref,15,180);y+=5;
+  const head=()=>{text('Description',15,{bold:true});text('Qty',125,{bold:true,align:'right'});text('Unit price',158,{bold:true,align:'right'});text('Amount ('+cur()+')',195,{bold:true,align:'right'});y+=3;p.setLineWidth(.2);p.line(15,y,195,y);y+=6};
+  head();
+  d.rows.forEach(r=>{p.setFontSize(10);const l=p.splitTextToSize(r[0]||'-',95);page(l.length*5+3);text('',15);p.text(l,15,y);text(r[1],125,{align:'right'});text(r[2],158,{align:'right'});text(r[3],195,{align:'right'});y+=l.length*5+2});
+  p.line(15,y,195,y);y+=6;page(d.totals.length*6);
+  d.totals.forEach((r,i)=>{const bold=i===d.totals.length-1;text(r[0],130,{bold});text(r[1],195,{bold,align:'right'});y+=6});
+  y+=8;if(d.foot)block(d.foot,15,180);
+  return p.output('blob');
+}
+
+/* ---------- events ---------- */
+function confirmTap(el){if(el.dataset.sure)return true;el.dataset.sure=1;el.textContent='Tap again to confirm';return false}
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('button');if(!el)return;const d=el.dataset;
+  if(el.id==='newBtn')return form(null,ui.tab==='calendar'?ui.sel:today());
+  if(d.tab){ui.tab=d.tab;$('#view').innerHTML='';return render()}
+  if(d.day){ui.sel=d.day;const x=parse(d.day);ui.month=new Date(x.getFullYear(),x.getMonth(),1);return render()}
+  if(d.move!==undefined){const n=+d.move;ui.month=n?new Date(ui.month.getFullYear(),ui.month.getMonth()+n,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);if(!n)ui.sel=today();return render()}
+  if(d.period){ui.period=d.period;return render()}
+  if(d.shift!==undefined){const n=+d.shift,a=ui.anchor;
+    ui.anchor=!n?new Date():ui.period==='week'?addDays(a,7*n):ui.period==='month'?new Date(a.getFullYear(),a.getMonth()+n,1):new Date(a.getFullYear()+n,0,1);return render()}
+  if(d.client){ui.client=ui.client===d.client?null:d.client;return render()}
+  if(d.who!==undefined){ui.who=d.who;return render()}
+  if(d.off){el.disabled=true;const k=ui.sel;
+    const ok=await write('config','staff',{list:(staff.list||[]).map(m=>m.id===d.off?{...m,off:isOff(m,k)?m.off.filter(x=>x!==k):[...(m.off||[]),k]}:m)});
+    if(!ok)el.disabled=false;return}
+  if(d.unstaff){if(!confirmTap(el))return;
+    if(await write('config','staff',{list:(staff.list||[]).map(m=>m.id===d.unstaff?{...m,removed:true}:m)})){if(ui.staff===d.unstaff)ui.staff='';toast('Staff removed. Past bookings still show their name.')}return}
+  if(d.open)return detail(d.open);
+  if(d.edit)return form(d.edit);
+  if(d.receipt)return showDoc(d.id,d.receipt);
+  if(d.invoice){let b=find(d.invoice);
+    if(!b.invoiceNo){
+      if(!canWrite&&!demo)return toast('You have view-only access.');
+      if(total(b)<=0)return toast('Add an item with a price before issuing an invoice.');
+      el.disabled=true;const no=await nextNo('inv','INV');
+      if(!no||!await write('bookings',b.id,{...b,invoiceNo:no,invoiceDate:today()})){el.disabled=false;return}
+    }
+    return showDoc(d.invoice)}
+  if(d.pdf){const m=docModel(find(d.pdf),d.pay);if(!window.jspdf)return toast('The PDF tool did not load. Reopen the page and try again.');return save(m.no+'.pdf',makePDF(m))}
+  if(d.void){if(!confirmTap(el))return;const b=find(d.id);
+    if(await write('bookings',b.id,{...b,payments:b.payments.map(p=>p.id===d.void?{...p,voided:true}:p)}))detail(b.id);return}
+  if(d.del){if(!confirmTap(el))return;if(await write('bookings',d.del,null)){close();toast('Booking deleted.')}return}
+  switch(d.act){
+    case'close':return close();
+    case'demo':return startDemo();
+    case'exit':close();$('#view').innerHTML='';return stopDemo();
+    case'newOn':return form(null,ui.sel);
+    case'addItem':return $('#items').insertAdjacentHTML('beforeend',itemRow({desc:'',qty:1,price:0}));
+    case'rmItem':return el.closest('.item').remove();
+    case'full':$('#p_amt').value=d.amt;return;
+    case'csv':{const p=periodData();
+      const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+      const rows=[['Type','Date','Client','Order','Reference','Amount ('+cur()+')','Staff'],
+        ...p.sales.map(b=>['Sale',b.date,b.client.name,b.title,b.invoiceNo,(total(b)/100).toFixed(2),crew(b)]),
+        ...p.pays.map(x=>['Payment',x.date,x.b.client.name,x.b.title,x.receiptNo,(x.amount/100).toFixed(2),crew(x.b)])];
+      return save('sales-'+p.from+'-to-'+p.to+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'))}
+  }
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='bf')return saveForm(f);
+  if(f.id==='pf')return addPayment(f);
+  if(f.id==='staffForm'){const name=$('#m_name').value.trim();if(!name)return;
+    const m={id:uid(),name,role:$('#m_role').value.trim(),phone:$('#m_phone').value.trim()},btn=f.querySelector('[type=submit]');btn.disabled=true;
+    if(await write('config','staff',{list:[...(staff.list||[]),m]})){['m_name','m_role','m_phone'].forEach(i=>$('#'+i).value='');toast(name+' added.')}
+    else btn.disabled=false;return}
+  if(f.id==='settingsForm'){const o={};['name','regNo','phone','email','currency','slots','address','payInfo'].forEach(k=>o[k]=$('#s_'+k).value.trim());
+    if(await write('config','business',o))toast('Business details saved.')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;render()}});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='fs'){ui.status=t.value;render()}
+  if(t.id==='fm'){ui.staff=t.value;render()}
+  if(t.dataset.assign){const b=find(t.dataset.assign),ids=[...document.querySelectorAll('[data-assign]:checked')].map(x=>x.value);
+    const over=overDate({...b,staff:ids});if(over){detail(b.id);return toast(fullMsg(over))}
+    document.querySelectorAll('[data-assign]').forEach(x=>x.disabled=true); // one save at a time
+    const ok=await write('bookings',b.id,{...b,staff:ids});detail(b.id);if(ok)toast('Staff updated.')}
+  if(t.id==='f_name'){const c=clients().find(c=>c.info.name===t.value);if(c){if(!$('#f_phone').value)$('#f_phone').value=c.info.phone||'';if(!$('#f_email').value)$('#f_email').value=c.info.email||''}}
+  if(t.id==='dStatus'){const b=find(t.dataset.id),over=overDate({...b,status:t.value});if(over){detail(b.id);return toast(fullMsg(over))}if(await write('bookings',b.id,{...b,status:t.value})){detail(b.id);toast('Status updated.')}else detail(b.id)}
+});
+$('#dlg').addEventListener('close',()=>document.body.appendChild(toastEl));
+start();
+})();
+</script>
+
+</body></html>
