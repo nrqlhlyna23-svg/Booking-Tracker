@@ -5,7 +5,7 @@
 <style>
 /* Layout: mahogany masthead with tabs, one white working column; calendar and ledger first. */
 :root{
-  --bg:#fff;--surface:#fbf8f7;--fg:#241412;--muted:#76625f;--line:#e9dedb;
+  --bg:#fff;--surface:#ffffff;--fg:#241412;--muted:#76625f;--line:#e9dedb;
   --brand:#4a1a14;--on-brand:#fff;--accent:#6b261d;--on-accent:#fff;--soft:#f4ebe9;
   --s1:#6b261d;--s2:#c08a3e;--ok:#25663f;--warn:#8a5a00;--bad:#a8261b;--info:#2b5680;
   --display:'Source Serif 4',Georgia,serif;--body:Inter,system-ui,sans-serif;
@@ -276,7 +276,7 @@ function render(){
   let b='';
   if(demo)b='<div class="notice"><span>You are viewing example data. Nothing here is saved.</span><button class="btn small" data-act="exit">Exit examples</button></div>';
   else if(mode==='local')b='<div class="notice"><span>Shared storage is unavailable in this view. Records are kept only in this browser.</span></div>';
-  if(!demo&&!bookings.length&&ui.tab!=='settings')b+=`<div class="notice"><span>No bookings yet. ${canWrite?'Add your business details in Settings, then choose New booking.':''}</span><button class="btn small" data-act="demo">See it with examples</button></div>`;
+  if(!demo&&!bookings.length&&ui.tab!=='settings')b+=`<div class="notice"><span>No bookings yet. ${canWrite?'Add your business details in Settings, then choose New booking.':''}</span></div>`;
   $('#banner').innerHTML=b;
   if(ui.tab==='settings'&&$('#settingsForm'))return; // keep what is being typed
   const focus=document.activeElement&&document.activeElement.id==='q';
